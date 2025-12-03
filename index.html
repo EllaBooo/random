@@ -1,0 +1,179 @@
+<!doctype html>
+<html lang="fr">
+<head>
+  <meta charset="utf-8" />
+  <meta name="viewport" content="width=device-width,initial-scale=1" />
+  <title>Student Randomizer – Nouveau design</title>
+  <style>
+    :root{
+      --blue:#003399;
+      --pink:#c00078;
+      --yellow:#ffd800;
+      --dark:#0d0d0d;
+      --light:#ffffff;
+      --muted:#6b7280;
+      --bg:#f7f9fc;
+    }
+    *{box-sizing:border-box;margin:0;padding:0;font-family:Inter,system-ui,sans-serif}
+    body{background:var(--bg);}    
+
+    /* HEADER */
+    header{
+      background:var(--light);
+      display:flex;align-items:center;justify-content:space-between;
+      padding:18px 32px;
+      border-bottom:1px solid #e5e7eb;
+    }
+    header nav a{
+      margin:0 16px;
+      text-decoration:none;
+      color:var(--dark);
+      font-weight:500;
+    }
+    header .cta{
+      background:var(--blue);
+      color:#fff;
+      padding:10px 18px;
+      border-radius:8px;
+      font-weight:600;
+      text-decoration:none;
+    }
+
+    /* HERO */
+    .hero{
+      background:linear-gradient(rgba(0,0,0,0.4),rgba(0,0,0,0.4)), url('placeholder.jpg') center/cover;
+      height:260px;
+      display:flex;
+      align-items:center;
+      justify-content:center;
+      color:white;
+      text-align:center;
+      position:relative;
+    }
+    .hero h1{
+      font-size:48px;
+      font-weight:800;
+    }
+    .hero .spark{
+      color:var(--yellow);
+      font-size:36px;
+      margin:0 6px;
+      font-weight:900;
+    }
+
+    /* MAIN */
+    .wrap{max-width:1000px;margin:40px auto;padding:20px;}
+    .card{
+      background:white;
+      padding:22px;
+      border-radius:14px;
+      box-shadow:0 6px 20px rgba(0,0,0,0.08);
+      margin-bottom:28px;
+    }
+
+    textarea{width:100%;min-height:240px;padding:12px;border-radius:10px;border:1px solid #d1d5db;font-size:15px;}
+
+    button{
+      border:none;cursor:pointer;font-weight:600;border-radius:10px;padding:10px 14px;
+    }
+    .btn-blue{background:var(--blue);color:white;}
+    .btn-pink{background:var(--pink);color:white;}
+    .btn-ghost{background:white;border:1px solid #d1d5db;color:var(--muted)}
+
+    .groups{display:flex;flex-wrap:wrap;gap:14px;margin-top:16px}
+    .group{padding:14px;background:#f1f5f9;border-radius:10px;min-width:160px}
+  </style>
+</head>
+<body>
+
+<header>
+  <div style="display:flex;align-items:center;gap:14px;font-weight:700;color:var(--blue)">
+    Corps Européen style UI
+  </div>
+  <nav>
+    <a href="#">Je suis un organisme</a>
+    <a href="#">Je suis jeune</a>
+    <a href="#">FAQ</a>
+  </nav>
+  <a class="cta" href="#">Accès</a>
+</header>
+
+<div class="hero">
+  <h1><span class="spark">⋆</span> Bienvenue <span class="spark">⋆</span></h1>
+</div>
+
+<div class="wrap">
+
+  <div class="card">
+    <h2>Liste d'étudiants</h2>
+    <p style="color:var(--muted);margin:8px 0 12px">Entrez les étudiants (un par ligne).</p>
+
+    <textarea id="students" placeholder="Alice
+Ben
+Charlie"></textarea>
+
+    <div style="display:flex;gap:10px;margin-top:14px;flex-wrap:wrap">
+      <button class="btn-blue" id="shuffle">Randomiser</button>
+      <button class="btn-pink" id="pick">Choisir un élève</button>
+      <button class="btn-ghost" id="clear">Effacer</button>
+    </div>
+
+    <div id="output" style="margin-top:18px"></div>
+  </div>
+
+
+  <div class="card">
+    <h2>Créer des groupes</h2>
+    <div style="margin:12px 0">
+      <label>Taille du groupe :</label>
+      <input type="number" id="group-size" value="3" min="1" style="padding:8px;width:80px;border-radius:8px;border:1px solid #d1d5db">
+    </div>
+
+    <button class="btn-blue" id="make-groups">Générer des groupes</button>
+
+    <div class="groups" id="groups-output"></div>
+  </div>
+
+</div>
+
+<script>
+  const $ = id => document.getElementById(id);
+
+  function parseStudents(){return $('students').value.split('
+').map(s=>s.trim()).filter(Boolean);}
+  function shuffle(arr){const a=[...arr];for(let i=a.length-1;i>0;i--){const j=Math.floor(Math.random()*(i+1));[a[i],a[j]]=[a[j],a[i]];}return a;}
+
+  $('shuffle').onclick = ()=>{
+    const list=parseStudents(); if(!list.length) return;
+    const s=shuffle(list);
+    $('output').innerHTML = '<h3>Liste randomisée :</h3>' + s.map(x=>`<div>${x}</div>`).join('');
+  }
+
+  $('pick').onclick = ()=>{
+    const list=parseStudents(); if(!list.length) return;
+    const p=list[Math.floor(Math.random()*list.length)];
+    $('output').innerHTML = `<h3>Élève choisi :</h3><div style="font-size:20px;margin-top:6px">${p}</div>`;
+  }
+
+  $('clear').onclick = ()=>{
+    $('students').value=''; $('output').innerHTML=''; $('groups-output').innerHTML='';
+  }
+
+  $('make-groups').onclick = ()=>{
+    const list=parseStudents(); if(!list.length) return;
+    const size = Math.max(1, Number($('group-size').value));
+    const s=shuffle(list);
+    const groups=[];
+    for(let i=0;i<s.length;i+=size){groups.push(s.slice(i,i+size));}
+    const container=$('groups-output');
+    container.innerHTML='';
+    groups.forEach((g,i)=>{
+      const d=document.createElement('div'); d.className='group';
+      d.innerHTML = `<strong>Groupe ${i+1}</strong><br>${g.join('<br>')}`;
+      container.appendChild(d);
+    });
+  }
+</script>
+
+</body>
+</html>
